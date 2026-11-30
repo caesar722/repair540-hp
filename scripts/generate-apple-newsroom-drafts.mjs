@@ -3,11 +3,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
-import { getTokyoTodayIso } from './apple-newsroom-draft-utils.mjs';
+import { getTokyoTodayIso, buildDraftUrl, safeURL } from './apple-newsroom-draft-utils.mjs';
 
 const DEFAULT_FEED_URL = 'https://www.apple.com/jp/newsroom/rss-feed.rss';
-const DEFAULT_OUTPUT_DIR = path.resolve(process.cwd(), 'blog/posts');
-const DEFAULT_STATE_FILE = path.join(DEFAULT_OUTPUT_DIR, 'apple-newsroom-state.json');
+const DEFAULT_OUTPUT_DIR = path.resolve(process.cwd(), 'blog/posts/apple-newsroom-drafts');
+const DEFAULT_STATE_FILE = path.resolve(process.cwd(), 'blog/posts/apple-newsroom-state.json');
 const DEFAULT_SOURCE_NAME = 'Apple公式Newsroom 日本版';
 const DEFAULT_SITE_BASE_URL = 'https://repair540.com/';
 const DEFAULT_USER_AGENT = 'Mozilla/5.0';
@@ -466,10 +466,6 @@ function buildDraftFileName(entry, article) {
   return `${date}-${slugify(urlSlug || article.headline || entry.title)}.html`;
 }
 
-function buildDraftUrl(filePath) {
-  const normalized = String(filePath || '').replace(/\\/g, '/').replace(/^\.\//, '');
-  return new URL(normalized, DEFAULT_SITE_BASE_URL).toString();
-}
 
 function buildDraftFileContent(entry, article) {
   const blogTitle = buildNaturalTitle(article.headline || entry.title);
@@ -482,7 +478,7 @@ function buildDraftFileContent(entry, article) {
     .map((paragraph) => {
       if (paragraph.startsWith('ニュース元：\n')) {
         const url = paragraph.split('\n').slice(1).join('\n').trim();
-        return `<div class="draft-source-box"><h2>ニュース元</h2><p><a href="${escapeHtml(url)}" target="_blank" rel="noopener">${escapeHtml(url)}</a></p></div>`;
+        return `<div class="draft-source-box"><h2>ニュース元</h2><p><a href="${escapeHtml(safeURL(url))}" target="_blank" rel="noopener">${escapeHtml(url)}</a></p></div>`;
       }
       return `<p>${escapeHtml(paragraph)}</p>`;
     })
@@ -501,7 +497,7 @@ function buildDraftFileContent(entry, article) {
   <meta name="draft-source-url" content="${escapeHtml(entry.url)}">
   <meta name="draft-source-date" content="${escapeHtml(dateIso)}">
   <meta name="draft-generated-date" content="${escapeHtml(generatedDate)}">
-  <link rel="stylesheet" href="../../style.css">
+  <link rel="stylesheet" href="../../../style.css">
   <style>
     body { background: #f5f7fb; }
     .draft-wrap { max-width: 860px; margin: 0 auto; padding: 48px 20px 72px; }

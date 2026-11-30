@@ -14,7 +14,7 @@ on:
       file_path:
         description: '通知に表示する保存場所'
         required: false
-        default: 'blog/posts/2026-06-02-test.html'
+        default: 'blog/posts/apple-newsroom-drafts/2026-06-02-test.html'
       source_url:
         description: '通知に表示するニュース元URL'
         required: false

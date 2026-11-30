@@ -1,0 +1,16 @@
+# GitHub Pages uses Jekyll. Never add .nojekyll: it bypasses these exclusions.
+exclude:
+  - README.md
+  - AGENTS.md
+  - analytics-reporting.md
+  - scripts
+  - tests
+  - node_modules
+  - package.json
+  - package-lock.json
+  - blog/posts/README.md
+  - blog/posts/apple-newsroom-state.json
+  - blog/posts/apple-newsroom-drafts
+  - blog/posts/index-drafts.html
+  - blog/posts/rejected
+  - apple-newsroom-run-report.json
