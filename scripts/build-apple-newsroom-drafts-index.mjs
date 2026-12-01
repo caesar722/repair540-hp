@@ -6,6 +6,8 @@ import {
   DRAFT_INDEX_HTML_FILE,
   collectDraftEntries,
   escapeHtml,
+  safeURL,
+  buildDraftUrl,
   formatJaDate,
   getTokyoTodayIso,
   collectActionableDraftEntries
@@ -20,7 +22,7 @@ function getStatusLabel(status) {
 }
 
 function buildDraftHref(relativePath) {
-  return `../${relativePath.replace(/^blog\/posts\//, '')}`;
+  return buildDraftUrl(relativePath);
 }
 
 function buildPublishedHref(postId) {
@@ -37,7 +39,7 @@ function renderLinks(entry) {
   }
 
   if (entry.sourceUrl) {
-    links.push(`<a href="${escapeHtml(entry.sourceUrl)}" target="_blank" rel="noopener">元記事</a>`);
+    links.push(`<a href="${escapeHtml(safeURL(entry.sourceUrl))}" target="_blank" rel="noopener">元記事</a>`);
   }
 
   return links.join('<span class="draft-link-sep">/</span>');

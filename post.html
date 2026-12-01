@@ -164,24 +164,24 @@
         document.getElementById('post-area').innerHTML = '<p>記事が見つかりませんでした。</p>';
         return;
       }
-      const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-      }[char]));
+      const escapeHtml = escapeHTML;
+      // Parse text tokens only; never run replacement over generated HTML.
       const formatInlineText = value => {
-        const escaped = escapeHtml(value);
-        const emphasized = escaped.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
-        const autoLinked = emphasized.replace(
-          /(https?:\/\/[^\s<]+)/g,
-          url => '<a href="' + url + '" target="_blank" rel="noopener noreferrer">' + url + '</a>'
-        );
-        return autoLinked.replace(
-          /\[([^\]]+)\]\(((?:\.\/)?[A-Za-z0-9._/-]+\.html(?:\?[^)\s]+)?)\)/g,
-          (_, label, url) => '<a href="' + url + '">' + label + '</a>'
-        );
+        const text = String(value ?? '');
+        const tokens = /\*\*(.+?)\*\*|\[([^\]]+)\]\(([^)\s]+)\)|(https:\/\/[^\s<>]+)/g;
+        let result = '', offset = 0;
+        for (const match of text.matchAll(tokens)) {
+          result += escapeHTML(text.slice(offset, match.index));
+          if (match[1]) {
+            result += '<strong>' + escapeHTML(match[1]) + '</strong>';
+          } else {
+            const url = safeURL(match[3] || match[4]);
+            const label = escapeHTML(match[2] || match[4]);
+            result += url ? '<a href="' + escapeHTML(url) + '" target="_blank" rel="noopener noreferrer">' + label + '</a>' : label;
+          }
+          offset = match.index + match[0].length;
+        }
+        return result + escapeHTML(text.slice(offset));
       };
       const formattedDate = new Date(post.date).toLocaleDateString('ja-JP', {
         year: 'numeric',
@@ -212,10 +212,10 @@
       const twitterImageTag = document.querySelector('meta[name="twitter:image"]');
       const ogUrlTag = document.querySelector('meta[property="og:url"]');
       const canonicalTag = document.querySelector('link[rel="canonical"]');
-      const imagePath = post.ogImage || post.thumbImage || '';
+      const imagePath = safeURL(post.ogImage || post.thumbImage);
       const imageUrl = imagePath ? new URL(imagePath, location.href).href : '';
       const canonicalUrl = new URL(
-        post.slug ? 'post.html?slug=' + encodeURIComponent(post.slug) : 'post.html?id=' + post.id,
+        post.slug ? 'post.html?slug=' + encodeURIComponent(post.slug) : 'post.html?id=' + encodeURIComponent(post.id),
         location.href
       ).href;
       if (descriptionTag) descriptionTag.setAttribute('content', seoDescription);
@@ -235,8 +235,8 @@
         .filter(line => line.length > 0)
         .map(line => {
           const imageMatch = line.match(/^!\[([^\]]+)\]\(([^)]+)\)$/);
-          if (imageMatch) {
-            return '<figure class="post-figure"><img src="' + escapeHtml(imageMatch[2]) + '" alt="' + escapeHtml(imageMatch[1]) + '" loading="lazy"></figure>';
+          if (imageMatch && safeURL(imageMatch[2])) {
+            return '<figure class="post-figure"><img src="' + escapeHtml(safeURL(imageMatch[2])) + '" alt="' + escapeHtml(imageMatch[1]) + '" loading="lazy"></figure>';
           }
           const h2Match = line.match(/^##\s+(.+)$/);
           if (h2Match) {

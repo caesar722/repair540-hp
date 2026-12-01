@@ -4,7 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import process from 'node:process';
 
-const DEFAULT_SITE_BASE_URL = 'https://repair540.com/';
+import { buildDraftUrl } from './apple-newsroom-draft-utils.mjs';
 
 function parseArgs(argv) {
   const options = {
@@ -29,14 +29,10 @@ function parseArgs(argv) {
   return options;
 }
 
-function buildDraftUrl(filePath) {
-  const normalized = String(filePath || '').replace(/\\/g, '/').replace(/^\.\//, '');
-  return new URL(normalized, DEFAULT_SITE_BASE_URL).toString();
-}
 
 function buildNotificationText(draft) {
   const date = (draft.date || '').replace(/-/g, '/');
-  const draftUrl = draft.draftUrl || buildDraftUrl(draft.filePath);
+  const draftUrl = buildDraftUrl(draft.filePath);
   const draftsIndexUrl = buildDraftUrl('blog/posts/apple-newsroom-drafts/index.html');
 
   return [

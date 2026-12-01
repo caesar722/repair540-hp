@@ -5,6 +5,7 @@ import path from 'node:path';
 import process from 'node:process';
 import {
   BLOG_POSTS_DIR,
+  DRAFTS_DIR,
   REJECTED_DRAFTS_DIR,
   extractMetaContent,
   getTokyoTodayIso,
@@ -31,7 +32,7 @@ async function main() {
   const { byDraftFile } = await readPostsMap();
 
   try {
-    const directories = [BLOG_POSTS_DIR, REJECTED_DRAFTS_DIR];
+    const directories = [BLOG_POSTS_DIR, DRAFTS_DIR, REJECTED_DRAFTS_DIR];
 
     for (const directory of directories) {
       let entries = [];

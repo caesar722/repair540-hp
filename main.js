@@ -3,6 +3,23 @@
 const LINE_URL = 'https://line.me/R/ti/p/@121zxdau';
 const GA4_MEASUREMENT_ID = 'G-VB6TQCK198';
 
+function escapeHTML(value) {
+  return String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  }[char]));
+}
+
+// Reject protocol-relative URLs, backslashes and control characters as well as
+// executable schemes. Call escapeHTML separately when building an attribute.
+function safeURL(value) {
+  const url = String(value ?? '').trim();
+  if (!url || /[\u0000-\u0020\u007f\\]/.test(url) || url.startsWith('//')) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    try { return new URL(url).protocol === 'https:' ? url : ''; } catch { return ''; }
+  }
+  return url;
+}
+
 function trackEvent(eventName, params = {}) {
   if (typeof window.gtag !== 'function') return;
   window.gtag('event', eventName, {
@@ -192,23 +209,24 @@ async function loadPosts() {
       const date = new Date(post.date).toLocaleDateString('ja-JP', {
         year: 'numeric', month: 'long', day: 'numeric'
       });
-      const postUrl = post.url || (post.slug
+      const postUrl = safeURL(post.url) || (post.slug
         ? `post.html?slug=${encodeURIComponent(post.slug)}`
-        : `post.html?id=${post.id}`);
-      const thumb = post.thumbImage
-        ? `<img src="${post.thumbImage}" alt="${post.thumbAlt || post.title}" loading="lazy">`
-        : post.emoji;
+        : `post.html?id=${encodeURIComponent(post.id)}`);
+      const imageURL = safeURL(post.thumbImage);
+      const thumb = imageURL
+        ? `<img src="${escapeHTML(imageURL)}" alt="${escapeHTML(post.thumbAlt || post.title)}" loading="lazy">`
+        : escapeHTML(post.emoji);
       return `
         <article class="blog-card">
           <div class="blog-thumb">${thumb}</div>
           <div class="blog-body">
             <div class="blog-meta">
-              <span class="blog-cat">${post.category}</span>
-              <span class="blog-date">${date}</span>
+              <span class="blog-cat">${escapeHTML(post.category)}</span>
+              <span class="blog-date">${escapeHTML(date)}</span>
             </div>
-            <h3>${post.title}</h3>
-            <p>${post.excerpt}</p>
-            <a href="${postUrl}" class="blog-more">続きを読む →</a>
+            <h3>${escapeHTML(post.title)}</h3>
+            <p>${escapeHTML(post.excerpt)}</p>
+            <a href="${escapeHTML(postUrl)}" class="blog-more">続きを読む →</a>
           </div>
         </article>`;
     }).join('');

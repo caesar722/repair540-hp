@@ -5,7 +5,7 @@ Repair540ホームページには、Apple公式Newsroom 日本版の新着記事
 ## 仕組み
 
 - GitHub Actions が 1日1回 Apple公式Newsroom 日本版のRSSを確認
-- 新着記事がある時だけ `blog/posts/` に下書きHTMLを生成
+- 新着記事がある時だけ `blog/posts/apple-newsroom-drafts/` に下書きHTMLを生成
 - `blog/posts/apple-newsroom-state.json` で重複生成を防止
 - 下書き生成に成功した時だけ LINE Messaging API の Push Message を送信
 - 下書き本文は Apple公式Newsroom の本文をもとに自然な日本語で要約
@@ -158,3 +158,14 @@ GitHub の Actions 画面で `Reject Apple Newsroom Draft` を実行します。
 - 基本は手動編集不要
 - 必要なら公開前に `blog/posts/*.html` の下書きを修正
 - 公開処理自体は workflow が `posts.json` と `sitemap.xml` を自動更新
+
+## セキュリティと公開範囲
+
+- main ブランチを GitHub Pages の Jekyll で公開し、_config.yml の exclude で運用ファイル・下書き・却下済みファイルを除外します。.nojekyll を追加しないでください。
+- 新規下書きは blog/posts/apple-newsroom-drafts/ に保存します。公開操作は posts.json へ本文を追加し、post.html で表示します。既存の公開HTMLのURLは変更しません。
+- LINEの確認URLはGitHubの blob URLです。公開リポジトリではログイン不要です。ログイン必須にするには非公開リポジトリでの保存が必要です。URL変更だけではアクセス制限になりません。
+- 本文は生HTMLを受け付けません。段落・見出し・強調・リンク・画像の限定記法からタグを生成し、テキストをエスケープします。動的リンクと画像はHTTPSまたは相対パスに限定します。
+- node scripts/test-security.mjs でXSS・URL・下書き隔離を確認します。
+- Security checks workflowは実際のJekyll出力に対して node scripts/test-public-output.mjs _site を実行します。
+- node scripts/audit-secrets.mjs は到達可能な履歴を検査し、値を表示せず候補のファイル・blob・行番号のみ報告します。検出がないことは秘密情報が一切ない保証ではありません。
+- デプロイ後はREADME.md、scripts配下、blog/posts/README.md、apple-newsroom-state.json、apple-newsroom-drafts/index.html、下書きHTMLの各URLが404か確認してください。

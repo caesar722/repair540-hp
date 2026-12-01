@@ -6,6 +6,7 @@ import process from 'node:process';
 import {
   collectActionableDraftEntries,
   resolveDraftSelection,
+  buildDraftUrl,
   upsertMetaContent
 } from './apple-newsroom-draft-utils.mjs';
 
@@ -252,7 +253,7 @@ async function main() {
   if (options.dryRun) {
     console.log(JSON.stringify({
       post: nextPost,
-      draftUrl: buildSourceUrl(draftFile)
+      draftUrl: buildDraftUrl(draftFile)
     }, null, 2));
     return;
   }
@@ -267,7 +268,7 @@ async function main() {
 
   console.log(`Published draft: ${draftFile}`);
   console.log(`Created post id: ${nextId}`);
-  console.log(`Preview URL: ${buildSourceUrl(draftFile)}`);
+  console.log(`Preview URL: ${buildDraftUrl(draftFile)}`);
 }
 
 main().catch((error) => {

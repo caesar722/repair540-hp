@@ -10,6 +10,7 @@ const execFileAsync = promisify(execFile);
 
 export const SITE_BASE_URL = 'https://repair540.com/';
 export const BLOG_POSTS_DIR = path.resolve(process.cwd(), 'blog/posts');
+export const DRAFTS_DIR = path.join(BLOG_POSTS_DIR, 'apple-newsroom-drafts');
 export const REJECTED_DRAFTS_DIR = path.join(BLOG_POSTS_DIR, 'rejected');
 export const POSTS_JSON_FILE = path.resolve(process.cwd(), 'posts.json');
 export const DRAFT_INDEX_HTML_FILE = path.join(BLOG_POSTS_DIR, 'apple-newsroom-drafts', 'index.html');
@@ -54,7 +55,10 @@ export function normalizeTitle(value) {
 
 export function buildDraftUrl(relativePath) {
   const normalized = String(relativePath).replace(/\\/g, '/').replace(/^\.\//, '');
-  return new URL(normalized, SITE_BASE_URL).toString();
+  if (!normalized.startsWith('blog/posts/') || normalized.split('/').includes('..')) throw new Error('Invalid draft path');
+  const repository = process.env.GITHUB_REPOSITORY || 'caesar722/repair540-hp';
+  const ref = process.env.GITHUB_REF_NAME || 'main';
+  return 'https://github.com/' + repository + '/blob/' + encodeURIComponent(ref) + '/' + normalized.split('/').map(encodeURIComponent).join('/');
 }
 
 export function relativeDraftPath(filePath) {
@@ -93,7 +97,7 @@ export function parseDateFromFileName(filePath) {
 }
 
 export function isDraftHtmlFilename(fileName) {
-  return fileName.endsWith('.html') && fileName !== 'index-drafts.html';
+  return fileName.endsWith('.html') && fileName !== 'index-drafts.html' && fileName !== 'index.html';
 }
 
 export function upsertMetaContent(html, name, value) {
@@ -101,7 +105,7 @@ export function upsertMetaContent(html, name, value) {
   const regex = new RegExp(`(<meta[^>]+name=["']${name}["'][^>]+content=["'])([\\s\\S]*?)(["'][^>]*>)`, 'i');
 
   if (regex.test(html)) {
-    return html.replace(regex, `$1${escapedValue}$3`);
+    return html.replace(regex, (_, before, old, after) => before + escapedValue + after);
   }
 
   return html.replace('</head>', `  <meta name="${name}" content="${escapedValue}">\n</head>`);
@@ -184,7 +188,7 @@ export async function readDraftEntry(filePath, postsByDraftFile) {
 
 export async function collectDraftEntries() {
   const { byDraftFile } = await readPostsMap();
-  const directories = [BLOG_POSTS_DIR, REJECTED_DRAFTS_DIR];
+  const directories = [BLOG_POSTS_DIR, DRAFTS_DIR, REJECTED_DRAFTS_DIR];
   const entries = [];
 
   for (const directory of directories) {
@@ -284,4 +288,13 @@ export function resolveDraftSelection(entries, draftSelection, actionLabel = 'dr
       ...availableList
     ].join('\n')
   );
+}
+
+export function safeURL(value) {
+  const url = String(value ?? '').trim();
+  if (!url || /[\u0000-\u0020\u007f\\]/.test(url) || url.startsWith('//')) return '';
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url)) {
+    try { return new URL(url).protocol === 'https:' ? url : ''; } catch { return ''; }
+  }
+  return url;
 }
