@@ -1,6 +1,20 @@
 {
   "posts": [
     {
+      "id": 37,
+      "slug": "2026-12-09-iphone12mini-water-damage",
+      "url": "blog/posts/2026-12-09-iphone12mini-water-damage.html",
+      "title": "iPhone12 miniの水没修理",
+      "date": "2026-12-09",
+      "category": "修理事例",
+      "emoji": "📱",
+      "ogImage": "assets/repair540-logo.png",
+      "excerpt": "大雨で水濡れし、画面が真っ暗になったiPhone12 mini。内部の乾燥と画面パネルの仮付けで復旧し、データ移行に対応しました。修理時間は約3時間、6,600円（税込）です。",
+      "seoTitle": "iPhone12 miniの水没修理｜修理事例｜Repair540",
+      "seoDescription": "大雨で水濡れし、画面が真っ暗になったiPhone12 miniの修理事例。内部の乾燥と画面パネルの仮付けで復旧し、データ移行に対応しました。修理時間は約3時間、修理金額は6,600円（税込）。大分市のRepair540へご相談ください。",
+      "content": "大雨で水濡れし、画面が真っ暗になったiPhone12 miniの修理事例。内部の乾燥と画面パネルの仮付けで復旧し、データ移行に対応しました。修理時間は約3時間、修理金額は6,600円（税込）。大分市のRepair540へご相談ください。"
+    },
+    {
       "id": 36,
       "slug": "2026-12-04-iphone-se3-home-button-repair",
       "url": "blog/posts/2026-12-04-iphone-se3-home-button-repair.html",
