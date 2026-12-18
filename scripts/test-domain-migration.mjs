@@ -6,10 +6,6 @@ const DEFAULT_CURRENT_BASE = 'https://caesar722.github.io/repair540-hp/';
 const CORE_PATHS = [
   '',
   'menu.html',
-  'menu-iphone13.html',
-  'menu-iphone14.html',
-  'menu-iphone15.html',
-  'menu-iphone16.html',
   'access.html',
   'contact.html',
   'mail-in-repair.html',
