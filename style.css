@@ -1364,3 +1364,9 @@ select.form-control {
 .soudan-content details { border-top: 1px solid var(--border); }
 .soudan-content summary { padding: 14px 0; font-weight: 700; cursor: pointer; }
 .soudan-content details p { padding-bottom: 16px; }
+
+/* Make the bank app news links recognizable in both article views. */
+.post-body a[href="https://www.jp-bank.japanpost.jp/news/2026/news_id002654.html"] {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
