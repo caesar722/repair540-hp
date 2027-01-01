@@ -1,6 +1,22 @@
 {
   "posts": [
     {
+      "id": 43,
+      "slug": "2027-01-01-january-holidays",
+      "url": "blog/posts/2027-01-01-january-holidays.html",
+      "title": "2027年1月の店休日のお知らせ",
+      "date": "2027-01-01",
+      "category": "お知らせ",
+      "emoji": "📅",
+      "thumbImage": "assets/blog/2027-01-holidays.svg",
+      "thumbAlt": "2027年1月の店休日のお知らせ",
+      "ogImage": "assets/blog/2027-01-holidays.svg",
+      "excerpt": "1月の店休日は1日・2日・3日・8日・9日・13日・19日・20日・26日・27日です。新年は1月4日（月）から営業いたします。",
+      "seoTitle": "2027年1月の店休日のお知らせ｜Repair540",
+      "seoDescription": "1月の店休日は1日・2日・3日・8日・9日・13日・19日・20日・26日・27日です。新年は1月4日（月）から営業いたします。",
+      "content": "1月の店休日は1日・2日・3日・8日・9日・13日・19日・20日・26日・27日です。新年は1月4日（月）から営業いたします。\n\n営業時間は10:30〜19:00です。本年もよろしくお願いいたします。"
+    },
+    {
       "id": 42,
       "slug": "2026-12-26-iphone-ios-bank-app-security",
       "url": "blog/posts/2026-12-26-iphone-ios-bank-app-security.html",
